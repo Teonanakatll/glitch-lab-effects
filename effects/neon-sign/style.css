@@ -1,0 +1,66 @@
+/* Broken Neon Sign — flickering neon text.
+   Works on any text element (h1, a, span, button...):
+   give it class="ns-sign" and data-text with the same text.
+   A | in the text starts a new line: data-text="SEND|MONEY".
+   The small script splits the word into letters ("tubes")
+   and makes one of them flicker now and then.
+   Settings: change the variables below. */
+.ns-sign {
+  --ns-color: #ffe600;  /* tube colour */
+  --ns-halo: #ff9e00;   /* outer, warmer glow */
+  --ns-glow: 1;         /* glow strength, 0.5 – 2 */
+  --ns-pause: 4;        /* seconds between flickers (on average) */
+  --ns-size: 120px;
+
+  margin: 0;
+  font: 700 var(--ns-size)/1.15 "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Every letter is a glass tube: a pale hot core + glow.
+   Lit from the very first frame: no dark start. */
+.ns-sign i {
+  --ns-lit: color-mix(in srgb, var(--ns-color) 25%, #fff);
+  --ns-shadow:
+    0 0 calc(4px * var(--ns-glow)) var(--ns-color),
+    0 0 calc(14px * var(--ns-glow)) var(--ns-color),
+    0 0 calc(34px * var(--ns-glow)) var(--ns-color),
+    0 0 calc(80px * var(--ns-glow)) var(--ns-halo);
+  --ns-dead: color-mix(in srgb, var(--ns-color) 14%, transparent);
+  font-style: normal;
+  color: var(--ns-lit);
+  text-shadow: var(--ns-shadow);
+}
+
+/* Added by the script for a moment: a spark right after the start,
+   a short stutter or a full die-and-catch. ns-flare: when a letter catches
+   again, the gas swells 10% brighter for 0.2 s */
+.ns-sign i.ns-spark { animation: ns-spark 1.1s steps(1) 0.25s, ns-flare 0.2s ease-in-out 0.82s; }  /* lit again at 52% */
+.ns-sign i.ns-blink { animation: ns-blink 0.5s steps(1), ns-flare 0.2s ease-in-out 0.3s; }   /* lit again at 60% */
+.ns-sign i.ns-die { animation: ns-die 1.4s steps(1), ns-flare 0.2s ease-in-out 1.19s; }     /* lit again at 85% */
+
+/* on → off → bright flash → off → on: the tired tube sparks as the sign starts */
+@keyframes ns-spark {
+  0%, 52%, 100% { color: var(--ns-lit); text-shadow: var(--ns-shadow); filter: none; }
+  14%, 34% { color: var(--ns-dead); text-shadow: none; filter: none; }
+  26% { color: var(--ns-lit); text-shadow: var(--ns-shadow); filter: brightness(1.4); }
+}
+@keyframes ns-blink {
+  0%, 40% { color: var(--ns-dead); text-shadow: none; }
+  20%, 60%, 100% { color: var(--ns-lit); text-shadow: var(--ns-shadow); }
+}
+/* Caught again: a short, smooth swell of brightness, then back to normal */
+@keyframes ns-flare {
+  50% { filter: brightness(1.1); }
+}
+@keyframes ns-die {
+  0%, 12%, 30%, 75% { color: var(--ns-dead); text-shadow: none; }
+  8%, 22%, 68%, 85%, 100% { color: var(--ns-lit); text-shadow: var(--ns-shadow); }
+}
+
+/* Less motion: the sign simply burns. */
+@media (prefers-reduced-motion: reduce) {
+  .ns-sign i { animation: none !important; }
+}

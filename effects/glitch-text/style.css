@@ -1,0 +1,111 @@
+/* Glitch Text — strips tear sideways top to bottom,
+   RGB channels swing apart. Pure CSS.
+   Six identical copies of the word, each with data-text:
+   the first stays put (with holes), the others are strips.
+   Font: Space Grotesk (Google Fonts), falls back to system-ui.
+   Settings: change the variables below. */
+.gt-glitch {
+  --gt-tear: 24px;   /* how far a strip jumps */
+  --gt-split: 12px;  /* how far red and blue swing */
+  --gt-pause: 2.2;   /* seconds between glitches */
+  --gt-size: 50px;
+  --gt-red: #ff0000;
+  --gt-green: #00ff00;
+  --gt-blue: #0000ff;
+
+  display: grid;
+  margin: 0;
+  font: 700 var(--gt-size) "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  /* A clock: --gt-t runs 0 → 1 once per glitch (1.8 s) + pause */
+  animation: gt-clock calc((1.8 + var(--gt-pause)) * 1s) linear infinite;
+  /* --gt-ms: milliseconds into the glitch, 0 → 1800, then held */
+  --gt-ms: calc(clamp(0, var(--gt-t) * (1.8 + var(--gt-pause)) / 1.8, 1) * 1800);
+  /* Channels: a damped wave (0–960 ms), then flashes (1120–1720 ms) */
+  --gt-w: calc(var(--gt-split) * (
+    max(0, 1 - var(--gt-ms) / 960) * 1.14 * sin(var(--gt-ms) * 0.75deg)
+    + clamp(0, (var(--gt-ms) - 1120) / 60, 1) * max(0, 1 - (var(--gt-ms) - 1120) / 600)
+      * 0.45 * sin((var(--gt-ms) - 1180) * 1.5deg)
+  ));
+}
+
+/* The copies are stacked in one grid cell. A strip's move:
+   jump (48 ms), hold, overshoot −25% (at 180 ms), back (220 ms) */
+.gt-glitch span {
+  --l: calc(var(--gt-tear) * -4);
+  --r: calc(100% + var(--gt-tear) * 4);
+  --t: 0;
+  --gt-m: calc(var(--gt-ms) - var(--t));
+  grid-area: 1 / 1;
+  position: relative;
+  isolation: isolate;
+  color: var(--gt-green);
+  transform: translateX(calc(var(--s, 0) * var(--gt-tear) * (
+    clamp(0, var(--gt-m) / 48, 1)
+    - clamp(0, (var(--gt-m) - 140) / 40, 1) * 1.25
+    + clamp(0, (var(--gt-m) - 180) / 40, 1) * 0.25
+  )));
+}
+
+/* First copy stays put; the strips are cut out of it */
+.gt-glitch span:nth-child(1) {
+  --s: 0;
+  clip-path: polygon(
+    var(--l) 0, var(--r) 0, var(--r) 28%, var(--l) 28%,
+    var(--l) 33%, var(--r) 33%, var(--r) 40%, var(--l) 40%,
+    var(--l) 43%, var(--r) 43%, var(--r) 46%, var(--l) 46%,
+    var(--l) 54%, var(--r) 54%, var(--r) 60%, var(--l) 60%,
+    var(--l) 63%, var(--r) 63%, var(--r) 66%, var(--l) 66%,
+    var(--l) 72%, var(--r) 72%, var(--r) 100%, var(--l) 100%
+  );
+}
+
+/* The strips, top to bottom: --s = side and strength,
+   --t = when it jumps (ms), so they go like a wave */
+.gt-glitch span:nth-child(2) {
+  --s: -1.5; --t: 1200;
+  clip-path: inset(28% var(--l) 67% var(--l));
+}
+.gt-glitch span:nth-child(3) {
+  --s: -1; --t: 1240;
+  clip-path: inset(40% var(--l) 57% var(--l));
+}
+.gt-glitch span:nth-child(4) {
+  --s: 1.2; --t: 1300;
+  clip-path: inset(46% var(--l) 46% var(--l));
+}
+.gt-glitch span:nth-child(5) {
+  --s: 1.7; --t: 1340;
+  clip-path: inset(60% var(--l) 37% var(--l));
+}
+.gt-glitch span:nth-child(6) {
+  --s: -1.2; --t: 1450;
+  clip-path: inset(66% var(--l) 28% var(--l));
+}
+
+/* Red and blue channels over the green word; screen adds light */
+.gt-glitch span::before,
+.gt-glitch span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  transform: translateX(calc(var(--d) * var(--gt-w)));
+}
+.gt-glitch span::before { --d: 1; color: var(--gt-red); }
+.gt-glitch span::after { --d: -1; color: var(--gt-blue); }
+
+@property --gt-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes gt-clock {
+  to { --gt-t: 1; }
+}
+
+/* Less motion: no glitch, the word just stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .gt-glitch { animation: none; }
+}

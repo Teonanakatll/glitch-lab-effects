@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320">
+  <!-- colour noise: three independent channels, contrast pushed so specks are pure R/G/B mixes;
+       second matrix: alpha from brightness, so specks are solid and the rest is transparent -->
+  <filter id="n" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="2" seed="7"/>
+    <feColorMatrix values="30 0 0 0 -20  0 30 0 0 -20  0 0 30 0 -20  0 0 0 0 1"/>
+    <feColorMatrix values="3 0 0 0 0  0 3 0 0 0  0 0 3 0 0  20 20 20 0 -6"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#n)"/>
+</svg>

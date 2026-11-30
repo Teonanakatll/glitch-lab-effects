@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Glitch Image by Glitch Lab. Change it live: https://glitch.ezolab.dev/e/glitch-image/ -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glitch Image</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Demo page only: dark and centred. Your site keeps its own page styles. -->
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; overflow: hidden; background: #08090a; color: #f3f4f6; }
+  </style>
+</head>
+<body>
+<!-- Any picture: put your file next to the page and set --gi-img in the CSS
+     (or right here: style="--gi-img: url(my-photo.jpg)").
+     The three <i> are torn strips: --gi-y and --gi-b cut it from the top and the bottom,
+     --gi-k is how far and which way it jumps (1 = the full --gi-tear, -0.5 = half, to the left),
+     --gi-d is when it starts (0 = with the glitch, 0.2 = a bit later). -->
+<div class="gi-photo" role="img" aria-label="Photo">
+  <i style="--gi-y: 16%; --gi-b: 70%; --gi-k: 1; --gi-d: 0"></i>
+  <i style="--gi-y: 42%; --gi-b: 48%; --gi-k: -0.66; --gi-d: 0.1"></i>
+  <i style="--gi-y: 63%; --gi-b: 21%; --gi-k: 0.5; --gi-d: 0.2"></i>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* Glitch Button — on hover the button falls apart into bigger and
+   bigger pixels (3 → 5 → 8 → 12 px) and gathers back, while bright
+   R, G, B specks of noise flash over it. Pure CSS + SVG filters.
+   Works on <button> and <a>: class="gb-btn" + data-text; the SVG with
+   the filters (#gb-px3 … #gb-px12) must be on the page once.
+   noise.svg goes next to your CSS file.
+   Font: Space Grotesk (Google Fonts), falls back to system-ui.
+   Settings: change the variables below. */
+.gb-btn {
+  --gb-glitch: 0.75;    /* seconds one glitch takes */
+  --gb-repeat: 1;       /* glitches per hover (whole number) */
+  --gb-noise: 1;        /* colour noise strength, 0 = none */
+  --gb-size: 80px;      /* text size; padding and corners follow it */
+  --gb-color: #e8ecef;  /* text and border */
+  --gb-bg: #0e1012;
+
+  position: relative;
+  isolation: isolate;
+  margin: 0;                /* margin: space around the button on your page */
+  padding: 0.35em 0.8em;    /* padding: space between the word and the border */
+  border: 3px solid var(--gb-color);
+  border-radius: 0.125em;
+  background: var(--gb-bg);
+  font: 700 var(--gb-size) "Space Grotesk", system-ui, sans-serif;
+  color: var(--gb-color);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Colour noise: bright R, G, B specks on a transparent background.
+   They sit on top of the word and get pixelated with it. */
+.gb-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url(noise.svg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Hover or keyboard focus: the glitch plays --gb-repeat times */
+.gb-btn:hover,
+.gb-btn:focus-visible {
+  animation: gb-pixel calc(var(--gb-glitch) * 1s) var(--gb-repeat);
+}
+.gb-btn:hover::after,
+.gb-btn:focus-visible::after {
+  animation: gb-noise calc(var(--gb-glitch) * 1s) var(--gb-repeat);
+}
+
+/* Cells grow fast and gather back a little slower */
+@keyframes gb-pixel {
+  0%, 100% { filter: none; }
+  10% { filter: url(#gb-px3); }
+  20% { filter: url(#gb-px5); }
+  30% { filter: url(#gb-px8); }
+  43% { filter: url(#gb-px12); }
+  60% { filter: url(#gb-px8); }
+  73% { filter: url(#gb-px5); }
+  87% { filter: url(#gb-px3); }
+}
+/* The noise jumps to a new spot every few frames and fades out */
+@keyframes gb-noise {
+  0%, 100% { opacity: 0; background-position: 0 0; }
+  13% { opacity: calc(0.9 * var(--gb-noise)); background-position: 37px 11px; }
+  30% { opacity: calc(0.5 * var(--gb-noise)); background-position: -23px 41px; }
+  47% { opacity: var(--gb-noise); background-position: 61px -17px; }
+  67% { opacity: calc(0.4 * var(--gb-noise)); background-position: -9px 29px; }
+  87% { opacity: calc(0.15 * var(--gb-noise)); background-position: 47px 5px; }
+}
+
+/* Keyboard focus: a quiet ring around the button */
+.gb-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--gb-color) 50%, transparent);
+  outline-offset: 0.15em;
+}
+
+/* Less motion: no pixels, no noise — the button just reacts with a soft outline. */
+@media (prefers-reduced-motion: reduce) {
+  .gb-btn:hover,
+  .gb-btn:hover::after,
+  .gb-btn:focus-visible,
+  .gb-btn:focus-visible::after { animation: none; }
+  .gb-btn:hover { outline: 2px solid color-mix(in srgb, var(--gb-color) 50%, transparent); }
+}

@@ -1,0 +1,30 @@
+/* Scramble Text — a word dissolves into random glyphs and decodes back,
+   letter by letter, left to right. A short script swaps the glyphs;
+   all timing lives in the variables below, the script reads them live.
+   Works on any text element: class="st-scramble" + data-text.
+   Font: JetBrains Mono (Google Fonts), falls back to monospace. */
+.st-scramble {
+  --st-decode: 1.8;  /* seconds until the last letter locks */
+  --st-pause: 2.6;    /* seconds the word stays readable before it scrambles again */
+  --st-rate: 25;     /* how many times a second the glyphs change */
+  --st-echo: 30px;   /* how far the echo copies fly before the noise; 0 = no echo */
+  --st-size: 64px;
+  --st-color: #9be89a;
+  --st-glow: #39ff14;
+
+  margin: 0;         /* margin: space around the text on your page */
+  font: 700 var(--st-size)/1.2 "JetBrains Mono", ui-monospace, monospace;
+  font-variant-ligatures: none;   /* "/=" must stay two glyphs, not "≠" */
+  white-space: pre;
+  color: var(--st-color);
+  filter: drop-shadow(0 0 6px var(--st-glow));
+}
+
+/* Every cell is exactly one letter wide: glyphs from other fonts
+   (like ₾) can't make the word jump */
+.st-scramble i {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  font-style: normal;
+}

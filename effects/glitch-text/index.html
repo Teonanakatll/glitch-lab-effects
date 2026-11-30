@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Glitch Text by Glitch Lab. Change it live: https://glitch.ezolab.dev/e/glitch-text/ -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glitch Text</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Demo page only: dark and centred. Your site keeps its own page styles. -->
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; overflow: hidden; background: #08090a; color: #f3f4f6; }
+  </style>
+</head>
+<body>
+<!-- Six identical copies: the first is read by screen readers,
+     the others are only strips. Any text element works:
+     class="gt-glitch" on the wrapper, data-text = the text. -->
+<p class="gt-glitch">
+  <span data-text="GLITCH TEXT">GLITCH TEXT</span>
+  <span data-text="GLITCH TEXT" aria-hidden="true">GLITCH TEXT</span>
+  <span data-text="GLITCH TEXT" aria-hidden="true">GLITCH TEXT</span>
+  <span data-text="GLITCH TEXT" aria-hidden="true">GLITCH TEXT</span>
+  <span data-text="GLITCH TEXT" aria-hidden="true">GLITCH TEXT</span>
+  <span data-text="GLITCH TEXT" aria-hidden="true">GLITCH TEXT</span>
+</p>
+</body>
+</html>

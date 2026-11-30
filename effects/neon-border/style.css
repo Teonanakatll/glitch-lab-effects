@@ -1,0 +1,119 @@
+/* Neon Border — a button framed by a neon tube. Pure CSS.
+   Two highlights run around the tube towards each other; now and then
+   the tube dies with a flicker, stays dark for a moment and ignites
+   again with a flash, like a real neon tube.
+   Works on <button> and <a>: class="nb-btn" + data-text.
+   Everything is sized in em from --nb-size, so the button grows with
+   its text. Font: Space Grotesk (Google Fonts), falls back to system-ui.
+   Settings: change the variables below. */
+.nb-btn {
+  --nb-pause: 6;        /* seconds the tube stays lit between flicker-outs */
+  --nb-lap: 6;          /* seconds for the highlights to go round */
+  --nb-glow: 1;         /* glow strength, 0.2 – 2 */
+  --nb-size: 72px;      /* text size; the button follows it */
+  --nb-color: #d4ff00;  /* tube and word */
+  --nb-flash: #ffffff;  /* hot centre of the highlights */
+
+  position: relative;
+  margin: 0;                /* margin: space around the button on your page */
+  padding: 0.35em 0.8em;    /* padding: space between the word and the tube */
+  border: 0;
+  border-radius: 0.25em;
+  background: #0e1012;
+  font: 700 var(--nb-size) "Space Grotesk", system-ui, sans-serif;
+  color: var(--nb-color);
+  text-shadow: 0 0 calc(0.17em * var(--nb-glow))
+    color-mix(in srgb, var(--nb-color) 60%, transparent);
+  text-decoration: none;
+  cursor: pointer;
+
+  /* A clock: --nb-t runs 0 → 1 once per cycle (lit + 2.1 s off and on) */
+  animation: nb-clock calc((var(--nb-pause) + 2.1) * 1s) linear infinite;
+  /* --nb-s: seconds since the tube started to die (negative while lit) */
+  --nb-s: calc(var(--nb-t) * (var(--nb-pause) + 2.1) - var(--nb-pause));
+  /* Tube brightness: dies in 0.3 s with four flickers, dark until 1.6 s,
+     ignites with four flickers. Each line is one jump: amount × ramp. */
+  --nb-o: calc(1
+    - 0.8 * clamp(0, var(--nb-s) / 0.064, 1)
+    + 0.6 * clamp(0, (var(--nb-s) - 0.064) / 0.04, 1)
+    - 0.7 * clamp(0, (var(--nb-s) - 0.104) / 0.056, 1)
+    + 0.5 * clamp(0, (var(--nb-s) - 0.16) / 0.04, 1)
+    - 0.6 * clamp(0, (var(--nb-s) - 0.2) / 0.08, 1)
+    + 0.5 * clamp(0, (var(--nb-s) - 1.6) / 0.08, 1)
+    - 0.45 * clamp(0, (var(--nb-s) - 1.68) / 0.04, 1)
+    + 0.65 * clamp(0, (var(--nb-s) - 1.72) / 0.08, 1)
+    - 0.6 * clamp(0, (var(--nb-s) - 1.8) / 0.04, 1)
+    + 0.9 * clamp(0, (var(--nb-s) - 1.84) / 0.08, 1));
+  /* ...and when it's fully on, a flash that settles */
+  --nb-b: calc(1
+    + clamp(0, (var(--nb-s) - 1.84) / 0.08, 1)
+    - clamp(0, (var(--nb-s) - 1.92) / 0.18, 1));
+}
+
+/* The tube: a line and its glow, inside and out */
+.nb-btn::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid color-mix(in srgb, var(--nb-color) 85%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--nb-color) 25%, transparent),
+    0 0 calc(0.25em * var(--nb-glow)) 2px color-mix(in srgb, var(--nb-color) 50%, transparent),
+    0 0 calc(0.83em * var(--nb-glow)) color-mix(in srgb, var(--nb-color) 20%, transparent),
+    inset 0 0 calc(0.25em * var(--nb-glow)) color-mix(in srgb, var(--nb-color) 20%, transparent);
+  opacity: var(--nb-o);
+  filter: brightness(var(--nb-b));
+  pointer-events: none;
+}
+
+/* Two highlights run towards each other. A conic gradient spins
+   (--nb-a); the mask keeps only a 4px ring along the edge. */
+.nb-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+  padding: 4px;
+  border-radius: inherit;
+  background:
+    conic-gradient(from var(--nb-a), transparent 78%,
+      var(--nb-color) 86%, var(--nb-flash) 91%, var(--nb-color) 95%, transparent),
+    conic-gradient(from calc(180deg - var(--nb-a)),
+      transparent 86%, var(--nb-color) 93%, transparent);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--nb-o);
+  filter: brightness(var(--nb-b));
+  pointer-events: none;
+  animation: nb-spin calc(var(--nb-lap) * 1s) linear infinite;
+}
+
+/* Keyboard focus: a quiet ring outside the tube */
+.nb-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--nb-color) 50%, transparent);
+  outline-offset: 0.2em;
+}
+
+@property --nb-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes nb-spin {
+  to { --nb-a: 360deg; }
+}
+@property --nb-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes nb-clock {
+  to { --nb-t: 1; }
+}
+
+/* Less motion: the tube just glows — no highlights, no flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .nb-btn,
+  .nb-btn::before { animation: none; }
+}

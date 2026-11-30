@@ -1,0 +1,60 @@
+/* Chromatic Wave — RGB split text effect, pure CSS.
+   Works on any text element (h1, a, span, button...):
+   give it class="gw-wave" and data-text with the same text,
+   e.g. <a class="gw-wave" data-text="Menu">Menu</a>.
+   Settings: change the variables below. */
+.gw-wave {
+  --gw-shift: 12px;
+  --gw-wave: 0.75;  /* seconds the wave lasts */
+  --gw-pause: 1.75; /* seconds of calm before the next one */
+  --gw-size: 120px;
+  --gw-red: #ff0000;
+  --gw-green: #00ff00;
+  --gw-blue: #0000ff;
+
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  font: 700 var(--gw-size)/1 "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--gw-green);
+  /* A clock: --gw-t runs 0 → 1 once per wave + pause */
+  animation: gw-clock calc((var(--gw-wave) + var(--gw-pause)) * 1s) linear infinite;
+}
+
+/* Red and blue copies of the word. Screen adds light:
+   red + green + blue = white. data-text must match the text. */
+.gw-wave::before,
+.gw-wave::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  /* --gw-p: progress of the wave, 0 → 1, then it stays 1 for the pause */
+  --gw-p: clamp(0, var(--gw-t) * (var(--gw-wave) + var(--gw-pause)) / var(--gw-wave), 1);
+  /* A damped swing: two back-and-forths that lose strength */
+  transform: translateX(calc(
+    var(--gw-dir) * var(--gw-shift) * 1.14 * (1 - var(--gw-p)) * sin(var(--gw-p) * 720deg)
+  ));
+}
+.gw-wave::before { --gw-dir: 1; color: var(--gw-red); }
+.gw-wave::after { --gw-dir: -1; color: var(--gw-blue); }
+
+@property --gw-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes gw-clock {
+  to { --gw-t: 1; }
+}
+
+/* Less motion: keep a still, slight split instead of the swing. */
+@media (prefers-reduced-motion: reduce) {
+  .gw-wave { animation: none; }
+  .gw-wave::before,
+  .gw-wave::after {
+    transform: translateX(calc(var(--gw-dir) * 2px));
+  }
+}

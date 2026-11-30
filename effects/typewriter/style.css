@@ -1,0 +1,88 @@
+/* Typewriter — terminal typing in CSS: letters appear one by one,
+   the fresh one is hot white and cools to green, then the line
+   is erased and typed again.
+   Works on any text element: class="tw-type" + data-text.
+   A tiny script splits the text into letters (<i>).
+   Font: JetBrains Mono (Google Fonts), falls back to monospace.
+   Settings: change the variables below. */
+.tw-type {
+  --tw-speed: 0.12; /* seconds per letter */
+  --tw-hold: 2.2; /* seconds the typed line stays */
+  --tw-pause: 0.5; /* seconds of empty screen before retyping */
+  --tw-size: 48px;
+  --tw-color: #9be89a; /* letters */
+  --tw-glow: #39ff14; /* glow and cursor */
+  --tw-len: 10; /* number of letters, set by the script */
+
+  /* One cycle: type, hold, erase (a bit faster), pause */
+  --tw-typing: calc(var(--tw-len) * var(--tw-speed));
+  --tw-erase: calc(var(--tw-speed) * 0.55);
+  --tw-cycle: calc(var(--tw-typing) + var(--tw-hold)
+    + var(--tw-len) * var(--tw-erase) + var(--tw-pause));
+  /* --tw-s: seconds into the cycle (--tw-t is a 0 → 1 clock) */
+  --tw-s: calc(var(--tw-t) * var(--tw-cycle));
+  /* --tw-n: how many letters are typed right now, smoothly */
+  --tw-n: clamp(0, min(
+    var(--tw-s) / var(--tw-speed),
+    var(--tw-len) - max(0, var(--tw-s) - var(--tw-typing) - var(--tw-hold)) / var(--tw-erase)
+  ), var(--tw-len));
+
+  /* a fixed box, so the line grows to the right, not from the centre */
+  width: calc(var(--tw-len) * 1ch + 0.6ch);
+  max-width: 100%;
+  margin: 0;
+  font: 700 var(--tw-size)/1.2 "JetBrains Mono", ui-monospace, monospace;
+  white-space: pre;
+  color: var(--tw-color);
+  filter: drop-shadow(0 0 6px var(--tw-glow)) drop-shadow(0 0 20px var(--tw-glow));
+  animation: tw-clock calc(var(--tw-cycle) * 1s) linear infinite;
+}
+
+/* A letter grows and fades in when --tw-n reaches it */
+.tw-type i {
+  --k: clamp(0, (var(--tw-n) - var(--tw-i)) * 1.5, 1);
+  /* seconds since this letter was typed; hot for 0.07 s,
+     cool by 0.2 s (squared = fast at first, like ease-out) */
+  --d: calc(var(--tw-s) - var(--tw-i) * var(--tw-speed));
+  --h: clamp(0, (0.2 - var(--d)) / 0.13, 1);
+  --heat: calc(var(--h) * var(--h) * 100%);
+  display: inline-block;
+  width: calc(var(--k) * 1ch);
+  font-style: normal;
+  opacity: var(--k);
+  color: color-mix(in srgb, #fff var(--heat), var(--tw-color));
+  text-shadow:
+    0 0 10px color-mix(in srgb, #fff var(--heat), transparent),
+    0 0 30px color-mix(in srgb,
+      color-mix(in srgb, var(--tw-glow) 40%, #fff) var(--heat), transparent);
+}
+
+/* Block cursor right after the last letter */
+.tw-type::after {
+  content: "";
+  display: inline-block;
+  width: 0.6ch;
+  height: 1em;
+  vertical-align: -0.15em;
+  background: var(--tw-glow);
+  animation: tw-blink 1s steps(1) infinite;
+}
+
+@property --tw-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes tw-clock {
+  to { --tw-t: 1; }
+}
+@keyframes tw-blink {
+  50% { opacity: 0; }
+}
+
+/* Less motion: the whole line is typed, the cursor is still */
+@media (prefers-reduced-motion: reduce) {
+  .tw-type { animation: none; }
+  .tw-type i { --k: 1; --heat: 0%; }
+  .tw-type::after { animation: none; }
+}
