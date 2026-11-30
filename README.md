@@ -39,7 +39,7 @@ Text scramble effect in vanilla JS: the word turns into random glyphs and decode
 
 Flickering neon text in CSS: glass tubes that burn, spark and now and then die, like a real broken sign. Copy the code or download MP4, GIF or PNG.
 
-**[Live demo + settings](https://glitch.ezolab.dev/e/neon-sign/)** · [Code](effects/neon-sign/) · CodePen: _soon_ · CSS + a few lines of JS
+**[Live demo + settings](https://glitch.ezolab.dev/e/neon-sign/)** · [Code](effects/neon-sign/) · [CodePen](https://codepen.io/Glitch-Lab/pen/azWPKzd) · CSS + a few lines of JS
 
 ### Glitch Text
 
