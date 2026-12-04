@@ -61,9 +61,9 @@ CSS glitch button hover effect: the button pixelates into bigger and bigger bloc
 
 [![Neon Border](https://glitch.ezolab.dev/static/img/og/neon-border.png)](https://glitch.ezolab.dev/e/neon-border/)
 
-CSS neon glow border on a button: two highlights run around the tube, and now and then it flickers out and ignites again. Pure CSS, any text.
+CSS neon glow border on a button: two highlights run around the tube, now and then it flickers out and ignites again, and a click sends two fires round it. Any text.
 
-**[Live demo + settings](https://glitch.ezolab.dev/e/neon-border/)** · [Code](effects/neon-border/) · CodePen: _soon_ · Pure CSS
+**[Live demo + settings](https://glitch.ezolab.dev/e/neon-border/)** · [Code](effects/neon-border/) · CodePen: _soon_ · CSS + JS
 
 ### Typewriter
 
